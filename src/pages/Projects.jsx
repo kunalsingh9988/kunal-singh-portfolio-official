@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Pill, Reveal, ProjectCard } from "../components/ui.jsx";
-import { Cta } from "../components/Footer.jsx";
+import { Btn, Reveal, SectionHead, WorkCard } from "../components/ui.jsx";
 import { projects } from "../data.js";
 import { clientProjects } from "../clientProjects.js";
 
 const BATCH = 20;
 const allProjects = [...projects, ...clientProjects];
 const isBehance = (p) => p.link?.includes("behance.net");
+const handle = (p) => "@" + p.company.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const year = (i) => (i < 16 ? "2025" : "2024");
 
 const FILTERS = [
   { id: "all", label: "All", match: () => true },
@@ -21,50 +22,58 @@ export default function Projects() {
   const [visible, setVisible] = useState(BATCH);
   const filtered = allProjects.filter(FILTERS.find((f) => f.id === filter).match);
   const remaining = filtered.length - visible;
+
   return (
     <>
-      <section className="panel section-pad" style={{ marginTop: 0 }}>
+      <section className="page-hero">
         <div className="shell">
-          <div className="page-hero" style={{ paddingTop: 90 }}>
-            <Reveal className="kicker"><Pill>Selected Work</Pill></Reveal>
-            <Reveal delay={80}>
-              <h1>
-                Products I've Designed <span className="dim">&amp; Shipped<br />End-to-End</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={140} className="filter-row" role="tablist" aria-label="Project filters">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  role="tab"
-                  aria-selected={filter === f.id}
-                  className={`filter-btn${filter === f.id ? " active" : ""}`}
-                  onClick={() => { setFilter(f.id); setVisible(BATCH); }}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </Reveal>
-          </div>
+          <SectionHead
+            kicker="COMPLETE ARCHIVE • 2025"
+            title={<>Every project, <span className="hi">designed &amp; shipped</span> end-to-end.</>}
+            chip={`${allProjects.length} Projects`}
+            chipColor="violet"
+            sub="UX case studies, product interfaces, mobile apps, and live storefronts — designed, managed, and delivered under one roof."
+          />
+          <Reveal delay={200} className="filter-row" role="tablist" aria-label="Project filters" style={{ justifyContent: "center", marginTop: 30 }}>
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={filter === f.id}
+                className={`filter-btn${filter === f.id ? " active" : ""}`}
+                onClick={() => { setFilter(f.id); setVisible(BATCH); }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+      <section className="section" style={{ paddingTop: 30 }}>
+        <div className="shell">
           <div className="proj-grid">
             {filtered.slice(0, visible).map((p, i) => (
-              <Reveal key={p.slug} delay={(i % 2) * 90}>
-                <ProjectCard p={p} ratio="548/362" eager={i < 2} />
+              <Reveal key={p.slug} delay={(i % 2) * 80}>
+                <WorkCard p={p} handle={handle(p)} year={year(allProjects.indexOf(p))} />
               </Reveal>
             ))}
           </div>
           {remaining > 0 ? (
-            <Reveal className="load-more">
-              <button className="btn ghost" onClick={() => setVisible((v) => v + BATCH)}>Load More</button>
+            <Reveal className="work-more">
+              <button className="btn ghost" onClick={() => setVisible((v) => v + BATCH)}>Load more ({remaining})</button>
             </Reveal>
           ) : (
-            <Reveal className="load-more end-note">
-              <p>That's all {filtered.length} — every project designed, managed &amp; shipped end-to-end. The next one could be yours.</p>
+            <Reveal className="work-more">
+              <p style={{ color: "var(--muted)", fontSize: 14, maxWidth: 460, textAlign: "center", margin: "0 auto" }}>
+                That's all {filtered.length} — every project designed, managed &amp; shipped end-to-end. The next one could be yours.
+              </p>
             </Reveal>
           )}
+          <Reveal className="work-more" delay={80}>
+            <Btn href="/#contact">Start a project</Btn>
+          </Reveal>
         </div>
       </section>
-      <Cta />
     </>
   );
 }

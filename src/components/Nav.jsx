@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Icon } from "./ui.jsx";
+import { Icon, Btn } from "./ui.jsx";
 
 const links = [
-  { label: "Services", to: "/#services" },
-  { label: "Projects", to: "/projects" },
-  { label: "Collaborations", to: "/#testimonials" },
-  { label: "Contact", to: "/contact" },
+  { label: "Overview", to: "/" },
+  { label: "Archive", to: "/#work" },
+  { label: "Process", to: "/#process" },
+  { label: "Ethos", to: "/#approach" },
   { label: "Resume", href: "/assets/resume.pdf" },
 ];
 
@@ -27,7 +27,17 @@ export default function Nav() {
     }
   };
 
-  const isActive = (to) => (to === "/projects" || to === "/contact" ? loc.pathname === to : false);
+  const goContact = (e) => {
+    setOpen(false);
+    e.preventDefault();
+    if (loc.pathname !== "/") {
+      nav("/", { state: { scrollTo: "contact" } });
+    } else {
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const isActive = (to) => (to === "/" ? loc.pathname === "/" : false);
 
   return (
     <div className="nav-wrap">
@@ -49,6 +59,7 @@ export default function Nav() {
             )
           )}
         </div>
+        <Btn href="#contact" className="nav-cta" onClick={goContact}>Get in Touch</Btn>
         <button className="nav-burger" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? (
             <Icon name="x" size={20} />
@@ -70,6 +81,7 @@ export default function Nav() {
               </Link>
             )
           )}
+          <a href="#contact" onClick={goContact}>Get in Touch</a>
         </div>
       </nav>
     </div>

@@ -1,133 +1,158 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Pill, Btn, BtnIcon, Reveal, ArrowCircle, ProjectCard, SectionHead, SocialIcon } from "../components/ui.jsx";
-import { Cta } from "../components/Footer.jsx";
-import {
-  projects, steps, services, tagRows, whyPairs, brands, faqs, skills, xp, socials,
-  svcPairs, svcPairs2, heroQuotes,
-} from "../data.js";
+import { useEffect, useState } from "react";
+import { Btn, Reveal, SectionHead, WorkCard, InquiryForm } from "../components/ui.jsx";
+import { projects, steps } from "../data.js";
 import { clientProjects } from "../clientProjects.js";
 
 /* ================= HERO ================= */
 
-function CursorGlyph({ className }) {
-  return <img src="/assets/ic-cursor.svg" alt="" className={`cursor ${className}`} aria-hidden="true" />;
+const SPIN_WORDS = ["motion", "flow", "craft", "detail"];
+const HERO_CHIPS = [
+  projects[0].img, projects[3].img, clientProjects[0].img,
+  projects[1].img, projects[5].img, clientProjects[1].img,
+];
+
+function SpinWord() {
+  const [i, setI] = useState(0);
+  const [out, setOut] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => {
+      setOut(true);
+      setTimeout(() => { setI((v) => (v + 1) % SPIN_WORDS.length); setOut(false); }, 260);
+    }, 2600);
+    return () => clearInterval(t);
+  }, []);
+  return <span className={`spin ${out ? "out" : ""}`}>{SPIN_WORDS[i]}</span>;
 }
 
 function Hero() {
-  const cards = [projects[0], projects[3], projects[1], projects[2]];
   return (
-    <header className="hero" id="hero-section">
-      <div className="hero-media">
-        <video autoPlay muted loop playsInline preload="metadata" poster="/assets/hero-poster.png">
-          <source src="/assets/hero-bg.mp4" type="video/mp4" />
-        </video>
-      </div>
-      <div className="hero-stars" aria-hidden="true">
-        <span className="star s1" />
-        <span className="star s2" />
-        <span className="star s3" />
-        <span className="star s4" />
-        <span className="star s5" />
-      </div>
-      <div className="hero-quotes" aria-hidden="true">
-        <div className="quote-card q1">
-          {heroQuotes[0].q}
-          <span className="who">{heroQuotes[0].who}</span>
-        </div>
-        <div className="quote-card q2">
-          {heroQuotes[1].q}
-          <span className="who">{heroQuotes[1].who}</span>
-        </div>
-        <CursorGlyph className="c1" />
-        <CursorGlyph className="c2" />
-      </div>
+    <header className="hero" id="hero">
+      {HERO_CHIPS.map((src, i) => (
+        <span className={`hero-chip c${i + 1}`} key={i} aria-hidden="true">
+          <img src={src} alt="" loading="eager" />
+        </span>
+      ))}
       <div className="shell hero-inner">
-        <Reveal>
-          <Pill>UX Designer · Project Manager</Pill>
-        </Reveal>
+        <Reveal><span className="kicker">KUNAL SINGH · UX DESIGNER · PROJECT MANAGER</span></Reveal>
         <Reveal delay={90}>
-          <h1>
-            Kunal <span className="dim">Singh</span>
-            <Link to="/projects" className="arrow-circle" aria-label="Go to projects">
-              <ArrowCircle size={20} />
-            </Link>
-          </h1>
+          <h1>Designing products that <SpinWord /> feel alive.</h1>
         </Reveal>
-        <Reveal delay={260}>
+        <Reveal delay={200}>
           <p className="hero-sub">
-            I design intuitive digital products and manage them end-to-end —
-            80+ projects shipped over 2.5+ years, on time and on brief.
+            UX designer &amp; project manager transforming complex briefs into shipped,
+            intuitive products — 80+ projects delivered end-to-end over 2.5+ years.
           </p>
         </Reveal>
-        <Reveal delay={340} className="hero-actions">
-          <Btn to="/projects">See All Projects</Btn>
-          <Btn href="/assets/resume.pdf" className="ghost">Resume <BtnIcon name="download" /></Btn>
-        </Reveal>
-        <div className="hero-grid">
-          {cards.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 90}>
-              <ProjectCard p={p} ratio="538/320" eager={i < 2} />
-            </Reveal>
-          ))}
-        </div>
-        <Reveal delay={450} className="hero-more">
-          <Btn to="/projects">Show All ({projects.length + clientProjects.length})</Btn>
+        <Reveal delay={300} className="hero-actions">
+          <Btn to="/projects">Explore Work</Btn>
+          <Btn href="#contact" className="ghost" onClick={(e) => { e.preventDefault(); document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }); }}>Get in Touch</Btn>
         </Reveal>
       </div>
     </header>
   );
 }
 
-/* ================= ABOUT ================= */
+/* ================= WORK ARCHIVE ================= */
 
-function About() {
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "product", label: "Product Design" },
+  { key: "store", label: "Storefronts" },
+  { key: "case", label: "Case Studies" },
+];
+
+const FEATURED = [
+  { p: projects[0], cat: "product", year: "2025" },
+  { p: clientProjects[0], cat: "store", year: "2025" },
+  { p: projects[3], cat: "product", year: "2025" },
+  { p: clientProjects[3], cat: "store", year: "2025" },
+  { p: projects[2], cat: "product", year: "2024" },
+  { p: clientProjects[1], cat: "store", year: "2024" },
+  { p: projects[4], cat: "product", year: "2025" },
+  { p: projects[6], cat: "product", year: "2025" },
+  { p: clientProjects[26], cat: "store", year: "2024" },
+  { p: projects[5], cat: "product", year: "2024" },
+  { p: projects[7], cat: "case", year: "2024" },
+  { p: projects[1], cat: "product", year: "2024" },
+];
+
+const handle = (p) => "@" + p.company.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+function Work() {
+  const [f, setF] = useState("all");
+  const list = FEATURED.filter((x) => f === "all" || x.cat === f);
   return (
-    <section className="panel section-pad" id="profile">
+    <section className="section" id="work">
       <div className="shell">
-        <SectionHead
-          pill="Designer & Project Manager"
-          title={<>Kunal Singh, <span className="dim">at your service</span></>}
-          sub="A quick intro to who I am and where I've been."
-        />
-        <div className="about-grid">
-          <Reveal className="card about-photo">
-            <div className="imgwrap">
-              <img src="/assets/kunal-photo.jpg" alt="Kunal Singh" loading="lazy" />
-              <span className="avail-badge"><span className="gdot" />Available for work</span>
-            </div>
-            <div className="about-id">
-              <h4>Hello, I am Kunal Singh</h4>
-              <p>UX Designer &amp; Project Manager based in India.</p>
-              <div className="about-socials">
-                {socials.map((s) => (
-                  <a key={s.icon} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-                    <SocialIcon name={s.icon} size={18} />
-                  </a>
-                ))}
-              </div>
-              <Btn to="/contact">Connect with me</Btn>
-            </div>
-          </Reveal>
-          <Reveal className="card about-info" delay={120}>
-            <p className="bio">
-              I'm Kunal Singh — a UX designer and project manager with 2.5+ years and 80+
-              shipped projects. I take products from brief to launch: researching users,
-              mapping flows, designing interfaces, and driving delivery so nothing slips.
-              Currently designing at Riverhouse Technologies and running my own studio, Phimetric.
-            </p>
-            <div className="chips">
-              {skills.map((s) => <span key={s}>{s}</span>)}
-            </div>
-            <div className="xp">
-              {xp.map((x) => (
-                <div className="xp-row" key={x.org}>
-                  <b>{x.role}</b><span>{x.org}</span><i>{x.when}</i>
-                </div>
-              ))}
-            </div>
+        <div className="work-head">
+          <SectionHead
+            kicker="FEATURED ARCHIVE • 2025"
+            title={<>Browse, interact, <span className="hi">archive</span> &amp; experience work shipped end-to-end.</>}
+            sub="A living archive of production UX case studies, storefronts, and product interfaces designed for startups and consumer brands."
+            chip="Complete Project Archive"
+            chipColor="violet"
+          />
+          <Reveal delay={200} className="filter-row">
+            {FILTERS.map((t) => (
+              <button key={t.key} className={`filter-btn ${f === t.key ? "active" : ""}`} onClick={() => setF(t.key)}>
+                {t.label}
+              </button>
+            ))}
           </Reveal>
         </div>
+        <div className="proj-grid">
+          {list.map(({ p, year }, i) => (
+            <Reveal key={p.slug} delay={(i % 2) * 80}>
+              <WorkCard p={p} handle={handle(p)} year={year} />
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="work-more" delay={120}>
+          <Btn to="/projects" className="ghost">View complete archive ({projects.length + clientProjects.length})</Btn>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ================= CLIENTS MARQUEE ================= */
+
+const GLYPHS = ["❖", "◿", "〰", "◎", "⌘", "✦", "✹", "▲", "■", "◆", "●", "⚡"];
+const CLIENTS = [
+  "Riverhouse", "Phimetric", "AdagioVR", "IgniteNow.AI", "Deep Lure", "Everything Culture",
+  "Cyberminds", "Creowis", "Carbonero", "My Tawa", "Divined Grove", "Paremmin",
+];
+
+function Clients() {
+  return (
+    <div className="clients">
+      <span className="kicker">COLLABORATIONS &amp; SELECTED CLIENTS</span>
+      <div className="marq">
+        <div className="track">
+          {[...CLIENTS, ...CLIENTS].map((c, i) => (
+            <span className="client-chip" key={i}>
+              <span className="g">{GLYPHS[i % GLYPHS.length]}</span>{c}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================= STATEMENT ================= */
+
+function Statement() {
+  return (
+    <section className="section">
+      <div className="shell">
+        <Reveal>
+          <p className="statement">
+            I design digital products and <span className="sc emerald">✦ship them end-to-end</span> through{" "}
+            <span className="sc orange">⚡organized delivery</span>, scalable{" "}
+            <span className="sc violet">❖design systems</span>, and <span className="sc pink">❤️tactile craft</span>.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -135,88 +160,140 @@ function About() {
 
 /* ================= PROCESS ================= */
 
+const PHASE_COLORS = ["cyan", "orange", "violet", "emerald"];
+const PHASE_TAGS = ["Phase 01 · Discover", "Phase 02 · Plan", "Phase 03 · Design", "Phase 04 · Ship"];
+
 function Process() {
   return (
-    <section className="panel section-pad" id="process">
+    <section className="section" id="process">
       <div className="shell">
         <SectionHead
-          pill="How it works"
-          title={<>Process <span className="dim">Is Everything</span></>}
-          sub="A clear, milestone-driven process — the same one that's shipped 80+ projects"
+          kicker="METHODOLOGY &amp; DISCIPLINE"
+          title={<>From ambiguity to <span className="hi">shipped products.</span></>}
+          chip="UX Lab"
+          chipColor="cyan"
+          sub="A structured 4-phase framework uniting user research, milestone planning, iterative design, and accountable delivery — the same one behind 80+ launches."
         />
-        <div className="steps">
+        <div className="phase-list">
           {steps.map((s, i) => (
-            <Reveal key={s.title} delay={i * 90} className="step-card">
-              <span className="num">{i + 1}</span>
-              <span className="ico"><img src={s.icon} alt="" aria-hidden="true" /></span>
-              <h4>{s.title}</h4>
-              <p>{s.desc}</p>
-              <span className="step-tag">Step {i + 1}</span>
+            <Reveal key={s.title} delay={i * 70} className={`phase ${PHASE_COLORS[i]}`}>
+              <span className="num">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h4>{s.title}</h4>
+                <p>{s.desc}</p>
+              </div>
+              <span className="tag">{PHASE_TAGS[i]}</span>
             </Reveal>
           ))}
         </div>
-        <Reveal className="step-banner" delay={100}>
-          <div className="t">
-            <b>I am with you in every step</b>
-            <small>you'll always know the status, the next step, and the timeline</small>
-          </div>
-          <Btn to="/projects">See All Projects</Btn>
+      </div>
+    </section>
+  );
+}
+
+/* ================= ETHOS ================= */
+
+const ETHOS = [
+  {
+    idx: "01 · END-TO-END OWNERSHIP",
+    t: "One Hire, Zero Handoffs",
+    d: "I design the experience and manage the delivery — research, scope, timelines, and launch under one roof, so nothing falls through the cracks.",
+    tags: ["Scope", "Milestones", "Launch"],
+  },
+  {
+    idx: "02 · RESEARCH-DRIVEN CLARITY",
+    t: "Intentionality Over Noise",
+    d: "Every screen exists because a user needs it. Research, flows, and audits remove guesswork so the product stays obvious to use.",
+    tags: ["User Flows", "Audits", "IA"],
+  },
+  {
+    idx: "03 · DELIVERY DISCIPLINE",
+    t: "Deadlines Are Commitments",
+    d: "Milestone-driven delivery with weekly updates — you always know the status, what's next, and when it lands.",
+    tags: ["80+ Projects", "Weekly Updates", "On Time"],
+  },
+];
+
+function Ethos() {
+  return (
+    <section className="section" id="approach">
+      <div className="shell">
+        <SectionHead
+          kicker="DESIGN PHILOSOPHY &amp; ETHOS"
+          title={<>Principles that guide <span className="hi">every pixel.</span></>}
+          chip="Ethos"
+          chipColor="orange"
+        />
+        <Reveal delay={100}>
+          <p className="ethos-lead">
+            Digital products should feel like well-run projects: clear, predictable,
+            and quietly satisfying — from the first wireframe to the final handoff.
+          </p>
         </Reveal>
+        <div className="ethos-list">
+          {ETHOS.map((e, i) => (
+            <Reveal key={e.idx} delay={i * 80} className="ethos-card">
+              <span className="idx">{e.idx}</span>
+              <h4>{e.t}</h4>
+              <p>{e.d}</p>
+              <div className="tags">{e.tags.map((t) => <span key={t}>{t}</span>)}</div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ================= SERVICES ================= */
+/* ================= REVIEWS MARQUEE ================= */
 
-function SvcCard({ s, delay = 0 }) {
-  return (
-    <Reveal delay={delay} className="svc-card">
-      <h4><img src={s.icon} alt="" aria-hidden="true" />{s.title}</h4>
-      <p>{s.desc}</p>
-      {s.img && <div className="svc-img"><img src={s.img} alt={s.title} loading="lazy" /></div>}
-    </Reveal>
-  );
-}
+const AVA_COLORS = ["#10b981", "#ff9f1c", "#8b5cf6", "#00b4d8", "#ff3366", "#3563d9"];
+const REVIEWS = [
+  [
+    { ini: "RM", q: "Clean, modern website — the final outcome exceeded our expectations", h: "@rohan" },
+    { ini: "SD", q: "Exceptional UI/UX thinking — streamlined our user flows end-to-end", h: "@sarah" },
+    { ini: "MC", q: "Extremely reliable and organized — every milestone met on time", h: "@michael" },
+    { ini: "RM", q: "Impressively smooth process with clear communication throughout", h: "@rohan" },
+    { ini: "SD", q: "Truly professional from start to finish — elevated the product", h: "@sarah" },
+  ],
+  [
+    { ini: "MC", q: "Revisions handled effortlessly — designs improved our presence", h: "@michael" },
+    { ini: "RM", q: "Understood the brief fast and delivered beyond it", h: "@rohan" },
+    { ini: "SD", q: "Usability improvements our users felt immediately", h: "@sarah" },
+    { ini: "MC", q: "Organized, communicative, and accountable at every step", h: "@michael" },
+    { ini: "RM", q: "A designer who also manages delivery — rare and valuable", h: "@rohan" },
+  ],
+  [
+    { ini: "SD", q: "Elevated the overall product experience — would hire again", h: "@sarah" },
+    { ini: "MC", q: "Final designs significantly improved our digital presence", h: "@michael" },
+    { ini: "RM", q: "Smooth process, honest updates, zero surprises", h: "@rohan" },
+    { ini: "SD", q: "Research-driven decisions that made the product obvious to use", h: "@sarah" },
+    { ini: "MC", q: "Shipped on time with polish — rare combination", h: "@michael" },
+  ],
+];
 
-function Services() {
-  const seq = [
-    <SvcCard key="w" s={services[0]} />,
-    <SvcCard key="g" s={services[1]} delay={90} />,
-    <Reveal key="p1" className="svc-pair">
-      <img src={svcPairs[0]} alt="Product interface design" loading="lazy" />
-      <img src={svcPairs[1]} alt="Web app design" loading="lazy" />
-    </Reveal>,
-    <SvcCard key="b" s={services[2]} />,
-    <SvcCard key="pk" s={services[3]} delay={90} />,
-    <SvcCard key="l" s={services[4]} />,
-    <SvcCard key="f" s={services[5]} delay={90} />,
-    <Reveal key="p2" className="svc-pair" delay={60}>
-      <img src={svcPairs2[0]} alt="Platform design" loading="lazy" />
-      <img src={svcPairs2[1]} alt="Dashboard design" loading="lazy" />
-    </Reveal>,
-    <SvcCard key="sm" s={services[6]} />,
-    <SvcCard key="ux" s={services[7]} delay={90} />,
-  ];
+function Reviews() {
   return (
-    <section className="panel section-pad" id="services">
+    <section className="section">
       <div className="shell">
         <SectionHead
-          center={false}
-          pill="What I do"
-          title={<>Design <span className="dim">Services</span></>}
-          sub="Design and delivery services that take products from idea to launch."
+          kicker="SOCIAL PROOF &amp; CRAFT TELEMETRY"
+          title={<>What clients say <span className="hi">about the work.</span></>}
+          chip="Reviews"
+          chipColor="emerald"
+          sub="Direct feedback from founders, operators, and product teams I've designed and delivered with."
         />
-        <div className="svc-grid">{seq}</div>
-        <div className="tag-marq" aria-hidden="true">
-          {tagRows.map((row, r) => (
-            <div className={`track ${r ? "rev" : ""}`} key={r}>
-              {[...row, ...row, ...row].map((chip, i) => (
-                <span className="tag-chip" key={i}>
-                  <img src={chip.i} alt="" aria-hidden="true" />
-                  {chip.t}
-                </span>
-              ))}
+        <div className="rev-rows">
+          {REVIEWS.map((row, r) => (
+            <div className="marq" key={r}>
+              <div className={`track ${r === 1 ? "rev" : ""}`}>
+                {[...row, ...row].map((v, i) => (
+                  <span className="rev-chip" key={i}>
+                    <span className="ava" style={{ background: AVA_COLORS[(i + r * 2) % AVA_COLORS.length] }}>{v.ini}</span>
+                    <span className="txt">{v.q} — <b>{v.h}</b></span>
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -225,153 +302,22 @@ function Services() {
   );
 }
 
-/* ================= RECENT DESIGNS ================= */
+/* ================= CONTACT ================= */
 
-function Recent() {
-  const cards = [projects[0], projects[3], projects[1], projects[2]];
+function Contact() {
   return (
-    <section className="panel section-pad" id="recent">
+    <section className="section" id="contact">
       <div className="shell">
-        <div className="recent-head">
-          <div>
-            <Reveal className="kicker"><Pill>Recent Projects</Pill></Reveal>
-            <Reveal delay={80}>
-              <h2 className="h2">
-                Recent <span className="dim">Designs</span>
-                <Link to="/projects" className="arrow-circle" aria-label="Go to projects">
-                  <ArrowCircle size={20} />
-                </Link>
-              </h2>
-            </Reveal>
-            <Reveal delay={150}><p className="sub">Showcase of some of my recent sleek websites</p></Reveal>
-          </div>
-          <Reveal delay={180}><Btn to="/projects">See All Projects</Btn></Reveal>
-        </div>
-        <div className="svc-grid" style={{ marginTop: 44 }}>
-          {cards.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 2) * 90}>
-              <ProjectCard p={p} ratio="498/303" />
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= WHY ME (stacked split cards) ================= */
-
-function WhyMe() {
-  return (
-    <section className="panel section-pad" id="why">
-      <div className="shell">
-        <SectionHead
-          pill="Why choose me"
-          title={<>Why me as <span className="dim">your next hire</span></>}
-          sub="What you get with me — and what you risk without"
-        />
-        <div className="why-list">
-          {whyPairs.map((pair, i) => (
-            <Reveal key={pair.good.t} delay={i * 70} className="why-row">
-              <div className="why-half good">
-                <span className="mark"><img src="/assets/ic-check.svg" alt="" aria-hidden="true" /></span>
-                <h4>{pair.good.t}</h4>
-                <p>{pair.good.d}</p>
-              </div>
-              <div className="why-half bad">
-                <span className="mark"><img src="/assets/ic-x.svg" alt="" aria-hidden="true" /></span>
-                <h4>{pair.bad.t}</h4>
-                <p>{pair.bad.d}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= TRUSTED / BRANDS ================= */
-
-function Trusted() {
-  return (
-    <section className="panel section-pad" id="testimonials">
-      <div className="shell trusted-grid">
-        <div className="trusted-left">
-          <Reveal className="kicker"><Pill>Teams I've worked with</Pill></Reveal>
-          <Reveal delay={80}><h2 className="h2">Trusted by <span className="dim">Great Teams</span></h2></Reveal>
-          <Reveal delay={150}>
-            <p className="sub">Designing and delivering for startups, studios, and product teams across industries.</p>
-          </Reveal>
-          <Reveal delay={200} className="stats">
-            <div className="stat"><b>80+</b><span>Projects Completed</span></div>
-            <div className="stat"><b>10+</b><span>Teams &amp; Clients</span></div>
-            <div className="stat wide"><b>2.5+ Years</b><span>Designing &amp; Delivering</span></div>
-          </Reveal>
-          <Reveal delay={240}>
-            <hr className="trusted-hr" />
-            <Btn to="/projects">See All Projects</Btn>
-          </Reveal>
-        </div>
-        <div className="brand-list">
-          {brands.map((b, i) => (
-            <Reveal key={b.name} delay={i * 50} className="brand-card" style={{ "--glow": b.glow }}>
-              <div className="brand-top">
-                <span className="brand-logo"><span className="mono">{b.mono}</span></span>
-                <div><h4>{b.name}</h4><span>{b.tag}</span></div>
-              </div>
-              <hr />
-              <p>{b.desc}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= FAQ ================= */
-
-function Faq() {
-  const [open, setOpen] = useState(0);
-  return (
-    <section className="panel" id="faq">
-      <div className="shell">
-        <div className="faq-inner">
-          <div className="faq-grid">
-            <div className="faq-left">
-              <SectionHead
-                center={false}
-                pill="FAQ Section"
-                title={<>Questions, <span className="dim">Answers</span></>}
-                sub="Get quick answers to your most pressing questions"
-              />
-              <Reveal delay={200} className="faq-profile">
-                <div className="head">
-                  <img src="/assets/kunal-avatar.jpg" alt="Kunal Singh" />
-                  <div><b>Kunal Singh</b><span>UX Designer &amp; Project Manager</span></div>
-                </div>
-                <p>
-                  Designer and project manager with 80+ shipped projects — I take products
-                  from idea to launch with research-driven design and organized,
-                  on-time delivery.
-                </p>
-                <Btn to="/projects">View My Work</Btn>
-              </Reveal>
-            </div>
-            <div className="acc">
-              {faqs.map((f, i) => (
-                <Reveal key={f.q} delay={i * 50} className={`acc-item ${open === i ? "open" : ""}`}>
-                  <button className="acc-q" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-                    {f.q}
-                    <span className="pm" aria-hidden="true" />
-                  </button>
-                  <div className="acc-a"><div><p>{f.a}</p></div></div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
+        <Reveal className="contact-panel">
+          <SectionHead
+            kicker="INITIATE TRANSMISSION · LET'S TALK"
+            title={<>Let's craft your next <span className="hi">shipped product.</span></>}
+            chip="Inquiry Form"
+            chipColor="pink"
+            sub="Fill in the conversational sentence below to dispatch a brief directly to my inbox."
+          />
+          <InquiryForm />
+        </Reveal>
       </div>
     </section>
   );
@@ -383,14 +329,13 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <About />
+      <Work />
+      <Clients />
+      <Statement />
       <Process />
-      <Services />
-      <Recent />
-      <WhyMe />
-      <Trusted />
-      <Faq />
-      <Cta />
+      <Ethos />
+      <Reviews />
+      <Contact />
     </>
   );
 }
