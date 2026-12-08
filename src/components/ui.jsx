@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 /* ---------- icons (stroke style, lucide-like) ---------- */
@@ -57,7 +57,7 @@ const P = {
   ),
   box: (
     <>
-      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 2 1.73l7 4a2 2 0 0 0 2-2l7-4A2 2 0 0 0 21 16z" />
       <path d="M3.3 7 12 12l8.7-5" />
       <path d="M12 22V12" />
     </>
@@ -91,6 +91,12 @@ const P = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-10 6L2 7" />
     </>
   ),
 };
@@ -164,45 +170,21 @@ export function BtnIcon({ name, size = 16 }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
       <path d="M2 12h20" />
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z" />
     </svg>
   );
 }
 
-/* ---------- pill / button / reveal ---------- */
+/* ---------- button / reveal ---------- */
 
-export function Pill({ children }) {
-  return (
-    <span className="pill">
-      <span className="dot" />
-      {children}
-    </span>
-  );
-}
-
-export function Btn({ children, to, href, className = "", style }) {
+export function Btn({ children, to, href, className = "", style, onClick }) {
   const cls = `btn ${className}`;
-  if (to) return <Link to={to} className={cls} style={style}>{children}</Link>;
+  if (to) return <Link to={to} className={cls} style={style} onClick={onClick}>{children}</Link>;
   const external = href?.startsWith("http") || href?.endsWith(".pdf");
   return (
-    <a href={href || "#"} className={cls} style={style} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+    <a href={href || "#"} className={cls} style={style} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} onClick={onClick}>
       {children}
     </a>
-  );
-}
-
-export function ArrowCircle({ size = 20 }) {
-  return <img src="/assets/ic-arrow.svg" alt="" width={size} height={size} aria-hidden="true" />;
-}
-
-export function ProjectCard({ p, ratio = "548/362", eager = false }) {
-  return (
-    <Link to={`/projects/${p.slug}`} className="pcard">
-      <div className="pcard-img" style={{ aspectRatio: ratio }}>
-        <img src={p.img} alt={p.title} loading={eager ? "eager" : "lazy"} />
-      </div>
-      <span className="go"><ArrowCircle size={20} /></span>
-    </Link>
   );
 }
 
@@ -236,21 +218,47 @@ export function Reveal({ children, delay = 0, className = "", as: Tag = "div", s
   );
 }
 
-/* section header with pill + title + subtitle */
-export function SectionHead({ pill, title, sub, center = true }) {
+/* ---------- section header: number + handwritten title + sub ---------- */
+
+export function SectionHead({ num, title, sub, center }) {
   return (
-    <div className={center ? "head-center" : ""}>
-      <Reveal className={`kicker ${center ? "center" : ""}`}>
-        <Pill>{pill}</Pill>
-      </Reveal>
-      <Reveal delay={80}>
-        <h2 className="h2">{title}</h2>
-      </Reveal>
-      {sub && (
-        <Reveal delay={160}>
-          <p className="sub">{sub}</p>
-        </Reveal>
-      )}
+    <div className={`sec-head${center ? " center" : ""}`}>
+      {num && <Reveal><span className="sec-num">{num}</span></Reveal>}
+      <Reveal delay={70}><h2 className="sec-title">{title}</h2></Reveal>
+      {sub && <Reveal delay={150}><p className="sec-sub">{sub}</p></Reveal>}
+    </div>
+  );
+}
+
+/* ---------- work row (numbered card with thumbnail) ---------- */
+
+export function WorkRow({ p, i, total }) {
+  return (
+    <Link to={`/projects/${p.slug}`} className="wrow">
+      <div className="im"><img src={p.img} alt={p.title} loading="lazy" /></div>
+      <div className="mid">
+        <span className="idx">{String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+        <h3>{p.title}</h3>
+        <div className="sub">{p.tag} <span className="yr">· {p.year || "2025"}</span></div>
+      </div>
+      <span className="cta">VIEW PROJECT ↗</span>
+    </Link>
+  );
+}
+
+/* ---------- faq accordion ---------- */
+
+export function Faq({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`faq${open ? " open" : ""}`}>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span>{q}</span>
+        <span className="pl">+</span>
+      </button>
+      <div className="ans" style={{ maxHeight: open ? 300 : 0 }}>
+        <p>{a}</p>
+      </div>
     </div>
   );
 }
