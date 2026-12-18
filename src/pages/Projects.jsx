@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Btn, Reveal, SectionHead, WorkCard } from "../components/ui.jsx";
-import { projects } from "../data.js";
+import { projects, extraProjects } from "../data.js";
 import { clientProjects } from "../clientProjects.js";
 
 const BATCH = 20;
-const allProjects = [...projects, ...clientProjects];
+const allProjects = [...projects, ...extraProjects, ...clientProjects];
 const isBehance = (p) => p.link?.includes("behance.net");
 const handle = (p) => "@" + p.company.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 const year = (i) => (i < 16 ? "2025" : "2024");

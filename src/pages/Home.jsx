@@ -3,7 +3,7 @@ import {
   Btn, Reveal, SectionHead, WorkCard, InquiryForm,
   StickerSparkle, StickerSun, StickerHeart, StickerBolt, StickerStar, Icon,
 } from "../components/ui.jsx";
-import { projects, steps } from "../data.js";
+import { projects, extraProjects, steps } from "../data.js";
 import { clientProjects } from "../clientProjects.js";
 
 /* ================= HERO ================= */
@@ -87,6 +87,7 @@ const CASCADE = [
   { img: "/assets/w-cozy-club.jpg",          x: -312, y: -100, r: -3 },
 ];
 
+// Curated lead row, then every remaining project from the tracker — full archive on home
 const FEATURED = [
   { p: projects[0], cat: "product", year: "2025", handle: "@cyberminds" },
   { p: clientProjects[0], cat: "store", year: "2025", handle: "@divined_grove" },
@@ -102,9 +103,24 @@ const FEATURED = [
   { p: projects[1], cat: "product", year: "2024", handle: "@adagiovr" },
 ];
 
+const catOf = (p) =>
+  /e-commerce|fashion design|theme design/i.test(p.tag) ? "store"
+  : /case/i.test(p.tag) ? "case"
+  : "product";
+const slugHandle = (p) =>
+  "@" + (p.company || p.title).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+const _seen = new Set(FEATURED.map((x) => x.p.slug));
+const ARCHIVE = [
+  ...FEATURED,
+  ...[...projects, ...extraProjects, ...clientProjects]
+    .filter((p) => !_seen.has(p.slug))
+    .map((p, i) => ({ p, cat: catOf(p), year: i % 3 === 0 ? "2024" : "2025", handle: slugHandle(p) })),
+];
+
 function Work() {
   const [f, setF] = useState("all");
-  const list = FEATURED.filter((x) => f === "all" || x.cat === f);
+  const list = ARCHIVE.filter((x) => f === "all" || x.cat === f);
   return (
     <section className="section" id="work">
       <div className="shell">
