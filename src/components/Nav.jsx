@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Icon, Btn } from "./ui.jsx";
+import { Icon, PillSparkle, openResumeChooser } from "./ui.jsx";
 
 const links = [
   { label: "Overview", to: "/" },
-  { label: "Archive", to: "/#work" },
+  { label: "Work", to: "/#work" },
   { label: "Process", to: "/#process" },
-  { label: "Ethos", to: "/#approach" },
-  { label: "Resume", href: "/assets/resume.pdf" },
+  { label: "Approach", to: "/#approach" },
+  { label: "Resume", resume: true },
 ];
 
 export default function Nav() {
@@ -43,13 +43,16 @@ export default function Nav() {
     <div className="nav-wrap">
       <nav className="nav" aria-label="Main">
         <Link to="/" className="nav-logo" aria-label="Kunal Singh home" onClick={() => setOpen(false)}>
-          <span className="k"><img src="/assets/logo-k.png" alt="" /></span>
-          <span className="wordmark">KUNAL</span>
+          <span className="logo-pill">
+            <span className="kk"><img src="/assets/logo-k.png" alt="" /></span>
+            <b>KUNAL</b>
+          </span>
+          <span className="logo-badge"><PillSparkle size={11} /></span>
         </Link>
         <div className="nav-links">
           {links.map((l) =>
-            l.href ? (
-              <a key={l.label} href={l.href} target="_blank" rel="noreferrer">
+            l.resume ? (
+              <a key={l.label} href="/assets/Kunal_Singh_Resume_UIUX.pdf" onClick={(e) => { e.preventDefault(); openResumeChooser(); }}>
                 {l.label}
               </a>
             ) : (
@@ -59,20 +62,21 @@ export default function Nav() {
             )
           )}
         </div>
-        <Btn href="#contact" className="nav-cta" onClick={goContact}>Get in Touch</Btn>
+        <a href="#contact" className="btn nav-cta" onClick={goContact}>
+          Contact
+          <PillSparkle size={13} />
+        </a>
         <button className="nav-burger" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? (
             <Icon name="x" size={20} />
           ) : (
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 8h16M4 16h16" />
-            </svg>
+            <span className="burger-lines"><i /><i /></span>
           )}
         </button>
         <div className={`nav-mobile ${open ? "open" : ""}`}>
           {links.map((l) =>
-            l.href ? (
-              <a key={l.label} href={l.href} target="_blank" rel="noreferrer">
+            l.resume ? (
+              <a key={l.label} href="/assets/Kunal_Singh_Resume_UIUX.pdf" onClick={(e) => { e.preventDefault(); setOpen(false); openResumeChooser(); }}>
                 {l.label}
               </a>
             ) : (
@@ -81,7 +85,7 @@ export default function Nav() {
               </Link>
             )
           )}
-          <a href="#contact" onClick={goContact}>Get in Touch</a>
+          <a href="#contact" onClick={goContact}>Contact</a>
         </div>
       </nav>
     </div>

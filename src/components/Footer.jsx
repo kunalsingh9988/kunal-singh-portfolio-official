@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { SocialIcon } from "./ui.jsx";
-import { footSocials } from "../data.js";
+import { Icon, StickerHeart, openResumeChooser } from "./ui.jsx";
 
 const footLinks = [
   { label: "Overview", to: "/" },
@@ -8,13 +7,14 @@ const footLinks = [
   { label: "Process Lab", to: "/#process" },
   { label: "Design Ethos", to: "/#approach" },
   { label: "Inquiry Brief", to: "/#contact" },
-  { label: "Resume", href: "/assets/resume.pdf" },
+  { label: "Resume", resume: true },
 ];
 
-const telemetry = [
-  { dot: "g", label: "All Systems Nominal" },
-  { dot: "o", label: "Worldwide Remote · IST / EST" },
-  { dot: "c", label: "< 24h Inquiry Response" },
+const socials = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/kunal-singh-2724571b2/" },
+  { label: "Behance", href: "https://www.behance.net/kunalsingh742" },
+  { label: "Dribbble", href: "https://dribbble.com/kunzz483" },
+  { label: "X / Twitter", href: "https://x.com/KunalSi92072743" },
 ];
 
 export default function Footer() {
@@ -43,19 +43,20 @@ export default function Footer() {
               <span className="pop">⚡ UX·PM</span>
             </Link>
             <p>
-              Kunal Singh is a UX designer &amp; project manager partnering with
-              ambitious teams to ship intuitive products, storefronts, and
-              interfaces — on time and on brief.
+              Kunal Singh is a UI/UX designer &amp; project manager who designs
+              intuitive products and delivers them end-to-end — currently at
+              Riverhouse Technologies, founder of Phimetric.
             </p>
             <a className="mail-hold" href="mailto:kusing51@gmail.com">
-              Hold to mail · kusing51@gmail.com
+              <Icon name="mail" size={16} sw={2} />
+              Hold to mail
             </a>
           </div>
           <div className="foot-col">
             <h5>Navigation</h5>
             {footLinks.map((l) =>
-              l.href ? (
-                <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
+              l.resume ? (
+                <a key={l.label} href="/assets/Kunal_Singh_Resume_UIUX.pdf" onClick={(e) => { e.preventDefault(); openResumeChooser(); }}>{l.label}</a>
               ) : (
                 <Link key={l.label} to={l.to} onClick={(e) => go(e, l.to)}>{l.label}</Link>
               )
@@ -63,21 +64,35 @@ export default function Footer() {
           </div>
           <div className="foot-col">
             <h5>Studio Telemetry</h5>
-            {telemetry.map((t) => (
-              <span className="tel" key={t.label}><span className={`dot ${t.dot}`} />{t.label}</span>
-            ))}
-            <div className="foot-socials">
-              {footSocials.map((s) => (
-                <a key={s.icon} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-                  <SocialIcon name={s.icon} size={17} />
-                </a>
-              ))}
-            </div>
+            <span className="tel">
+              <span className="status-badge"><span className="dot g" /></span>
+              All Systems Nominal
+            </span>
+            <span className="tel">
+              <Icon name="globe" size={15} sw={1.8} />
+              Worldwide Remote · IST / EST
+            </span>
+            <span className="tel">
+              <Icon name="clock" size={15} sw={1.8} />
+              &lt; 24h Inquiry Response
+            </span>
           </div>
         </div>
         <div className="foot-bottom">
-          <span>© 2025 Kunal Singh · UX Design &amp; Project Management</span>
-          <a href="https://www.linkedin.com/in/kunal-singh-2724571b2/" target="_blank" rel="noreferrer">Made with ♥ by Kunal</a>
+          <span className="foot-copy">
+            © 2026 Kunal Singh • UX &amp; Project Management
+            <span className="foot-made">
+              Made with <StickerHeart size={20} rotate={10} /> by Kunal.
+            </span>
+          </span>
+          <div className="foot-socials">
+            {socials.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noreferrer">
+                {s.label}
+                <Icon name="arrow" size={12} sw={2.2} />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>
