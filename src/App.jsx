@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createEngine } from "./thread/engine.js";
 import { CHAPTERS, FRAME_TAGS, WORKS, LINKS, INTRO_TITLE, FINALE_KICKER, WORDMARK, MONOGRAM } from "./data.js";
 
